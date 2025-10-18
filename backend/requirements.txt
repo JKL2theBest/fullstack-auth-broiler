@@ -1,0 +1,18 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic
+pydantic-settings
+
+# Hashing
+passlib[argon2]
+
+# Logging
+structlog
+
+# For tests
+pytest
+pytest-asyncio
+httpx
