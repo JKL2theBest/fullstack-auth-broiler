@@ -9,7 +9,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "7752:7752"
+      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -19,7 +19,7 @@ services:
 
   backend:
     build: ./backend
-    container_name: paszi_backend
+    container_name: broiler_backend
     env_file: .env
     volumes:
       - ./backend:/app
@@ -38,7 +38,8 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./frontend/src:/app/src
+      - ./frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
     restart: on-failure
