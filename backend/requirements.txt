@@ -13,6 +13,10 @@ passlib[argon2]
 # Logging
 structlog
 
+# JWT
+python-jose[cryptography]
+python-multipart
+
 # For tests
 pytest
 pytest-asyncio

@@ -3,7 +3,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserCreateRequest, UserCreateInternal
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password, verify_password, create_access_token
 
 log = structlog.get_logger()
 
@@ -71,10 +71,9 @@ class UserService:
                 detail="Invalid login or password",
             )
 
-        log.info(
-            "user_authenticated",
-            user_id=str(user.id),
-            login=user.login,
-        )
-
-        return {"message": "Authentication successful"}
+        # После успешной проверки:
+        log.info("user_authenticated", user_id=str(user.id), login=user.login)
+        
+        # Создаем и возвращаем токен
+        access_token = create_access_token(data={"sub": user.login, "user_id": str(user.id)})
+        return {"access_token": access_token, "token_type": "bearer"}

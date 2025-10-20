@@ -1,7 +1,9 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status, HTTPException, Depends
 from app.api.dependencies import DBSessionDep
 from app.schemas.user import UserCreateRequest, UserLoginRequest, UserResponse
 from app.services.user_service import UserService
+from fastapi.security import OAuth2PasswordRequestForm
+from typing import Annotated
 
 router = APIRouter()
 
@@ -23,13 +25,7 @@ async def register_user(
     return await service.register_user(user_data)
 
 
-@router.post(
-    "/login",
-    response_model=UserResponse,
-    status_code=status.HTTP_200_OK,
-    summary="Вход пользователя в систему",
-    description="Аутентифицирует пользователя по логину и паролю.",
-)
+@router.post("/login")
 async def login_user(
     user_data: UserLoginRequest,
     db_session: DBSessionDep,
@@ -38,4 +34,5 @@ async def login_user(
     Эндпоинт для входа пользователя в систему.
     """
     service = UserService(db_session)
-    return await service.authenticate_user(user_data.login, user_data.password)
+    token_data = await service.authenticate_user(user_data.login, user_data.password)
+    return token_data
