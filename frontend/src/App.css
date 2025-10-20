@@ -1,0 +1,47 @@
+/* Дополнительные стили для компонента App */
+.app {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Обертка для фона */
+.windows-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>') repeat;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Улучшенные стили для кнопки в состоянии disabled */
+.windows7-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: linear-gradient(to bottom, #f0f0f0, #e0e0e0) !important;
+  border: 2px outset #c0c0c0 !important;
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+  .windows7-dialog {
+    width: 90%;
+    max-width: 350px;
+    padding: 16px;
+  }
+
+  .windows7-header {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .windows7-input {
+    font-size: 16px; /* Предотвращение зума на мобильных */
+  }
+}
+

@@ -35,6 +35,11 @@ class UserCreateRequest(BaseModel):
             raise ValueError("Password must contain at least one special character")
         return value
 
+class UserLoginRequest(BaseModel):
+    """Схема для валидации данных при входе пользователя."""
+    login: str = Field(..., min_length=1, description="Логин пользователя")
+    password: str = Field(..., min_length=1, description="Пароль пользователя")
+
 class UserResponse(BaseModel):
     """Схема для ответа API после успешного создания пользователя."""
     message: str

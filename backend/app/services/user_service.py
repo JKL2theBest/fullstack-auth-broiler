@@ -3,7 +3,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserCreateRequest, UserCreateInternal
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 
 log = structlog.get_logger()
 
@@ -44,3 +44,37 @@ class UserService:
         )
         
         return {"message": "user создан"}
+
+    async def authenticate_user(self, login: str, password: str) -> dict:
+        """Аутентифицирует пользователя по логину и паролю."""
+
+        user = await self.repo.get_by_login(login)
+        if not user:
+            log.warn(
+                "authentication_failed",
+                reason="user_not_found",
+                login=login,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid login or password",
+            )
+
+        if not verify_password(password, user.password_hash):
+            log.warn(
+                "authentication_failed",
+                reason="invalid_password",
+                login=login,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid login or password",
+            )
+
+        log.info(
+            "user_authenticated",
+            user_id=str(user.id),
+            login=user.login,
+        )
+
+        return {"message": "Authentication successful"}

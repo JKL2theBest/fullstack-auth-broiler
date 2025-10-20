@@ -10,6 +10,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    networks:
+      - broiler_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -28,6 +30,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - broiler_network
     command: uvicorn app.main:app --host 0.0.0.0 --port ${BACKEND_PORT} --reload
     restart: on-failure
 
@@ -36,13 +40,16 @@ services:
       context: ./frontend
     container_name: broiler_frontend
     ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - "80:80"
     depends_on:
       - backend
+    networks:
+      - broiler_network
     restart: on-failure
 
 volumes:
   postgres_data:
+
+networks:
+  broiler_network:
+    driver: bridge
