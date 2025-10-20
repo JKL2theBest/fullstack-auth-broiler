@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
+import SnakeGame from './SnakeGame'
 import './App.css'
 
 function App() {
@@ -202,6 +203,12 @@ function App() {
             </div>
           </div>
 
+          <div style={{ marginTop: '20px' }}>
+            <div className="windows7-button" onClick={() => setCurrentPage('snake')} style={{ background: 'linear-gradient(to bottom, #ff9800, #f57c00)', color: 'white' }}>
+              🎮 Получить приз за тестировку!
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -354,6 +361,7 @@ function App() {
       {currentPage === 'main' && renderMainPage()}
       {currentPage === 'register' && renderRegistrationForm()}
       {currentPage === 'login' && renderLoginForm()}
+      {currentPage === 'snake' && <SnakeGame />}
     </>
   )
 }
