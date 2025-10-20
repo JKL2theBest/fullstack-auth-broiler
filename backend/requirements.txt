@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 sqlalchemy[asyncio]
 asyncpg
+psycopg2-binary
 alembic
 pydantic
 pydantic-settings
@@ -11,6 +12,10 @@ passlib[argon2]
 
 # Logging
 structlog
+
+# JWT
+python-jose[cryptography]
+python-multipart
 
 # For tests
 pytest
