@@ -36,9 +36,11 @@ def create_access_token(data: dict) -> str:
     Создает JWT access токен.
     """
     to_encode = data.copy()
-    # Устанавливаем время истечения срока действия токена.
-    expire = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-    to_encode.update({"exp": expire})
+    # Получаем текущее время один раз
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    # Явно устанавливаем ОБА временных поля: 'iat' и 'exp'
+    to_encode.update({"iat": int(now.timestamp()), "exp": int(expire.timestamp())})
+
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)

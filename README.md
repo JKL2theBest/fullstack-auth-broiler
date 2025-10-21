@@ -54,6 +54,12 @@
     ```
     Вы должны увидеть три запущенных сервиса: `broiler_frontend`, `broiler_backend`, `broiler_db`.
 
+TODO: (только тут, в README):
+запуск автотестов:
+```
+docker-compose run --rm backend python -m pytest
+```
+
 ### Доступ к приложению
 -   **Веб-интерфейс**: [http://localhost](http://localhost)
 -   **API документация (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)

@@ -24,11 +24,13 @@ services:
     container_name: broiler_backend
     env_file: .env
     ports: ["${BACKEND_PORT}:${BACKEND_PORT}"]
+    volumes:
+      - ./backend:/app
     depends_on:
       db: { condition: service_healthy }
     networks: [broiler_network]
     restart: unless-stopped
-    
+
   frontend:
     build: ./frontend
     container_name: broiler_frontend
