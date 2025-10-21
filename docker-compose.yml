@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:16-alpine
     container_name: broiler_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -17,38 +17,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    restart: on-failure
+    restart: unless-stopped
 
   backend:
     build: ./backend
     container_name: broiler_backend
     env_file: .env
+    ports: ["${BACKEND_PORT}:${BACKEND_PORT}"]
     volumes:
       - ./backend:/app
-    ports:
-      - "${BACKEND_PORT}:${BACKEND_PORT}"
     depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - broiler_network
-    command: uvicorn app.main:app --host 0.0.0.0 --port ${BACKEND_PORT} --reload
-    restart: on-failure
+      db: { condition: service_healthy }
+    networks: [broiler_network]
+    restart: unless-stopped
 
   frontend:
-    build:
-      context: ./frontend
+    build: ./frontend
     container_name: broiler_frontend
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    ports: ["80:80"]
     depends_on:
-      - backend
-    networks:
-      - broiler_network
-    restart: on-failure
+      backend: { condition: service_started }
+    networks: [broiler_network]
+    restart: unless-stopped
 
 volumes:
   postgres_data:
