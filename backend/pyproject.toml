@@ -1,0 +1,29 @@
+[tool.poetry]
+name = "auth-broiler-backend"
+version = "0.1.0"
+description = "Backend for P.A.S.ZI. Lab"
+authors = ["Artem Bardyshev", "Muhammet Suhangulyyev"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "~3.12.0"
+fastapi = "^0.111.0"
+uvicorn = {extras = ["standard"], version = "^0.29.0"}
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.30"}
+asyncpg = "^0.29.0"
+psycopg2-binary = "^2.9.9"
+alembic = "^1.13.1"
+pydantic-settings = "^2.2.1"
+passlib = {extras = ["argon2"], version = "^1.7.4"}
+structlog = "^24.2.0"
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+python-multipart = "^0.0.9"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2.1"
+pytest-asyncio = "^0.23.7"
+httpx = "^0.27.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

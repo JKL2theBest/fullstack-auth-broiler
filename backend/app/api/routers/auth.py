@@ -1,11 +1,10 @@
-from fastapi import APIRouter, status, HTTPException, Depends
+from fastapi import APIRouter, status
 from app.api.dependencies import DBSessionDep
 from app.schemas.user import UserCreateRequest, UserLoginRequest, UserResponse
 from app.services.user_service import UserService
-from fastapi.security import OAuth2PasswordRequestForm
-from typing import Annotated
 
 router = APIRouter()
+
 
 @router.post(
     "/register",

@@ -1,6 +1,5 @@
 import pytest
 from httpx import AsyncClient
-from app.main import app
 
 
 class TestAuth:
@@ -12,10 +11,7 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "testuser123",
-                    "password": "TestPass123!"
-                }
+                json={"login": "testuser123", "password": "TestPass123!"},
             )
 
         assert response.status_code == 201
@@ -29,20 +25,14 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "duplicatelogin",
-                    "password": "TestPass123!"
-                }
+                json={"login": "duplicatelogin", "password": "TestPass123!"},
             )
 
         # Пытаемся создать пользователя с тем же логином
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "duplicatelogin",
-                    "password": "AnotherPass123!"
-                }
+                json={"login": "duplicatelogin", "password": "AnotherPass123!"},
             )
 
         assert response.status_code == 409
@@ -55,16 +45,15 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "testuser",
-                    "password": "weakpass"
-                }
+                json={"login": "testuser", "password": "weakpass"},
             )
 
         assert response.status_code == 422
         data = response.json()
         # Проверяем, что есть ошибки валидации пароля
-        password_errors = [detail for detail in data["detail"] if "password" in str(detail).lower()]
+        password_errors = [
+            detail for detail in data["detail"] if "password" in str(detail).lower()
+        ]
         assert len(password_errors) > 0
 
     @pytest.mark.asyncio
@@ -73,16 +62,15 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "ab",  # слишком короткий
-                    "password": "TestPass123!"
-                }
+                json={"login": "ab", "password": "TestPass123!"},  # слишком короткий
             )
 
         assert response.status_code == 422
         data = response.json()
         # Проверяем, что есть ошибки валидации логина
-        login_errors = [detail for detail in data["detail"] if "login" in str(detail).lower()]
+        login_errors = [
+            detail for detail in data["detail"] if "login" in str(detail).lower()
+        ]
         assert len(login_errors) > 0
 
     @pytest.mark.asyncio
@@ -92,20 +80,14 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "logintest",
-                    "password": "TestPass123!"
-                }
+                json={"login": "logintest", "password": "TestPass123!"},
             )
 
         # Пытаемся войти
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
-                json={
-                    "login": "logintest",
-                    "password": "TestPass123!"
-                }
+                json={"login": "logintest", "password": "TestPass123!"},
             )
 
         assert response.status_code == 200
@@ -118,10 +100,7 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
-                json={
-                    "login": "nonexistent",
-                    "password": "wrongpass"
-                }
+                json={"login": "nonexistent", "password": "wrongpass"},
             )
 
         assert response.status_code == 401
@@ -135,20 +114,14 @@ class TestAuth:
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
-                json={
-                    "login": "passwordtest",
-                    "password": "TestPass123!"
-                }
+                json={"login": "passwordtest", "password": "TestPass123!"},
             )
 
         # Пытаемся войти с неверным паролем
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
-                json={
-                    "login": "passwordtest",
-                    "password": "WrongPass123!"
-                }
+                json={"login": "passwordtest", "password": "WrongPass123!"},
             )
 
         assert response.status_code == 401

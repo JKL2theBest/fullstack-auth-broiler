@@ -7,6 +7,7 @@ from app.core.security import hash_password, verify_password, create_access_toke
 
 log = structlog.get_logger()
 
+
 class UserService:
     """Слой бизнес-логики для операций с пользователями."""
 
@@ -15,7 +16,7 @@ class UserService:
 
     async def register_user(self, user_data: UserCreateRequest) -> dict:
         """Регистрирует нового пользователя с проверками и хешированием."""
-        
+
         existing_user = await self.repo.get_by_login(user_data.login)
         if existing_user:
             log.warn(
@@ -27,12 +28,11 @@ class UserService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="User with this login already exists",
             )
-        
+
         hashed_pass = hash_password(user_data.password)
-        
+
         user_internal_data = UserCreateInternal(
-            login=user_data.login,
-            password_hash=hashed_pass
+            login=user_data.login, password_hash=hashed_pass
         )
 
         new_user = await self.repo.create(user_internal_data)
@@ -42,7 +42,7 @@ class UserService:
             user_id=str(new_user.id),
             login=new_user.login,
         )
-        
+
         return {"message": "user создан"}
 
     async def authenticate_user(self, login: str, password: str) -> dict:
@@ -73,7 +73,9 @@ class UserService:
 
         # После успешной проверки:
         log.info("user_authenticated", user_id=str(user.id), login=user.login)
-        
+
         # Создаем и возвращаем токен
-        access_token = create_access_token(data={"sub": user.login, "user_id": str(user.id)})
+        access_token = create_access_token(
+            data={"sub": user.login, "user_id": str(user.id)}
+        )
         return {"access_token": access_token, "token_type": "bearer"}

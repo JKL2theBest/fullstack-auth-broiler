@@ -5,11 +5,10 @@ from app.core.config import settings
 
 engine = create_async_engine(settings.DATABASE_URL)
 
-AsyncSessionLocal = async_sessionmaker(
-    autocommit=False, autoflush=False, bind=engine
-)
+AsyncSessionLocal = async_sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
+
 
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     """

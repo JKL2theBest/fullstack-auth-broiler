@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:16-alpine # Используем существующую версию
     container_name: broiler_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -24,7 +24,7 @@ services:
     container_name: broiler_backend
     env_file: .env
     volumes:
-      - ./backend:/app
+      - ./backend:/app # Оставляем volume для режима разработки
     ports:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
     depends_on:
@@ -32,12 +32,13 @@ services:
         condition: service_healthy
     networks:
       - broiler_network
-    command: uvicorn app.main:app --host 0.0.0.0 --port ${BACKEND_PORT} --reload
+    # Команду убрали, она теперь в Dockerfile
     restart: on-failure
 
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile # Явно укажем Dockerfile
     container_name: broiler_frontend
     ports:
       - "5173:5173"

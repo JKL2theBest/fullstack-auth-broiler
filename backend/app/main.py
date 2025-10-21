@@ -15,6 +15,7 @@ app = FastAPI(
 
 app.include_router(api_v1_router)
 
+
 @app.get("/", tags=["Health Check"])
 def health_check():
     """Проверка доступности сервиса."""

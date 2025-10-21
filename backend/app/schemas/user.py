@@ -1,10 +1,12 @@
 import re
-from pydantic import BaseModel, Field, field_validator, ConfigDict
+from pydantic import BaseModel, Field, field_validator
 
 # --- Схемы для API ---
 
+
 class UserCreateRequest(BaseModel):
     """Схема для валидации данных при создании пользователя (входные данные)."""
+
     login: str = Field(
         ...,
         min_length=3,
@@ -35,18 +37,25 @@ class UserCreateRequest(BaseModel):
             raise ValueError("Password must contain at least one special character")
         return value
 
+
 class UserLoginRequest(BaseModel):
     """Схема для валидации данных при входе пользователя."""
+
     login: str = Field(..., min_length=1, description="Логин пользователя")
     password: str = Field(..., min_length=1, description="Пароль пользователя")
 
+
 class UserResponse(BaseModel):
     """Схема для ответа API после успешного создания пользователя."""
+
     message: str
+
 
 # --- Схемы для внутреннего использования (между слоями) ---
 
+
 class UserCreateInternal(BaseModel):
     """Схема для передачи данных в репозиторий."""
+
     login: str
     password_hash: str
