@@ -1,36 +1,32 @@
-# Используем конкретную, стабильную версию Python
+# Этап 1: Базовый образ
+# Используем официальный slim-образ Python. Он содержит минимально необходимый набор пакетов.
 FROM python:3.12.4-slim-bookworm
 
+# Устанавливаем рабочую директорию внутри контейнера.
 WORKDIR /app
 
+# Устанавливаем переменные окружения для Python.
+# PYTHONDONTWRITEBYTECODE: отключает создание .pyc файлов.
+# PYTHONUNBUFFERED: обеспечивает немедленный вывод логов в stdout/stderr.
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
-ENV POETRY_NO_INTERACTION=1 \
-    POETRY_VIRTUALENVS_CREATE=false
 
-# Устанавливаем системные зависимости для сборки (включая gcc) и саму Poetry
+# Этап 2: Установка системных зависимостей
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    curl \
-    build-essential \
-    python3-dev \
-    && curl -sSL https://install.python-poetry.org | python3 - \
-    && rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends build-essential && \
+    rm -rf /var/lib/apt/lists/*
 
-# Добавляем poetry в PATH
-ENV PATH="/root/.local/bin:$PATH"
+# Этап 3: Установка Python-зависимостей
+# Этот слой будет пересобираться только при изменении requirements.txt.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Копируем файлы зависимостей
-COPY pyproject.toml poetry.lock* ./
-
-# Устанавливаем зависимости, включая dev-зависимости (т.к. это dev-режим)
-RUN poetry install --no-root
-
-# Копируем остальной код, включая наш новый скрипт
+# Этап 4: Копирование кода приложения
 COPY . .
 
-# Указываем Docker, что наш скрипт - это точка входа
+# Этап 5: Настройка и запуск
+RUN chmod +x /app/entrypoint.sh
+
 ENTRYPOINT ["/app/entrypoint.sh"]
 
-# Команда, которая будет передана в entrypoint.sh как аргументы "$@"
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

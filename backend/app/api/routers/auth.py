@@ -1,37 +1,49 @@
 from fastapi import APIRouter, status
-from app.api.dependencies import DBSessionDep
-from app.schemas.user import UserCreateRequest, UserLoginRequest, UserResponse
-from app.services.user_service import UserService
+
+from app.api.dependencies import UserServiceDep
+from app.schemas.user import (
+    TokenResponse,
+    UserCreateRequest,
+    UserLoginRequest,
+    UserPublic,
+)
 
 router = APIRouter()
 
 
 @router.post(
     "/register",
-    response_model=UserResponse,
+    response_model=UserPublic,
     status_code=status.HTTP_201_CREATED,
     summary="Регистрация нового пользователя",
-    description="Создает нового пользователя с уникальным логином и паролем, соответствующим требованиям безопасности.",
+    description="Создает нового пользователя с уникальным логином и паролем, "
+    "если логин еще не занят.",
 )
 async def register_user(
     user_data: UserCreateRequest,
-    db_session: DBSessionDep,
-):
+    user_service: UserServiceDep,
+) -> UserPublic:
     """
-    Эндпоинт для регистрации пользователя.
+    Обрабатывает запрос на регистрацию нового пользователя.
     """
-    service = UserService(db_session)
-    return await service.register_user(user_data)
+    new_user = await user_service.register_user(user_data)
+    return new_user
 
 
-@router.post("/login")
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    summary="Аутентификация пользователя",
+    description="Проверяет учетные данные и в случае успеха возвращает JWT токен.",
+)
 async def login_user(
     user_data: UserLoginRequest,
-    db_session: DBSessionDep,
-):
+    user_service: UserServiceDep,
+) -> TokenResponse:
     """
-    Эндпоинт для входа пользователя в систему.
+    Обрабатывает запрос на аутентификацию пользователя.
     """
-    service = UserService(db_session)
-    token_data = await service.authenticate_user(user_data.login, user_data.password)
+    token_data = await user_service.authenticate_user(
+        user_data.login, user_data.password
+    )
     return token_data

@@ -1,4 +1,3 @@
-/* Windows 7 стилизованный дизайн */
 * {
   margin: 0;
   padding: 0;
@@ -14,20 +13,31 @@ body {
   justify-content: center;
   overflow: hidden;
   position: relative;
+  color: #333;
 }
 
-/* Фон в стиле Windows 7 */
+/* --- Стили корневого компонента App --- */
+.app {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .windows-bg {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>') repeat;
+  background-image: url('/grid-background.svg');
+  background-repeat: repeat; 
   pointer-events: none;
+  z-index: -1;
 }
 
-/* Основное окно в стиле Windows 7 */
+/* --- Стили UI-элементов (диалоги, формы, кнопки) --- */
 .windows7-dialog {
   background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);
   border: 2px solid #c0c0c0;
@@ -42,7 +52,6 @@ body {
   z-index: 10;
 }
 
-/* Заголовок окна */
 .windows7-header {
   background: linear-gradient(to bottom, #4f7ac4, #3d6ab0);
   color: white;
@@ -68,7 +77,6 @@ body {
   color: #4f7ac4;
 }
 
-/* Форма в стиле Windows 7 */
 .windows7-form {
   display: flex;
   flex-direction: column;
@@ -88,7 +96,6 @@ body {
   margin-bottom: 4px;
 }
 
-/* Поля ввода в стиле Windows 7 */
 .windows7-input {
   padding: 6px 8px;
   border: 2px inset #c0c0c0;
@@ -105,7 +112,28 @@ body {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-/* Кнопки в стиле Windows 7 */
+.windows7-input::placeholder {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #aaa;
+}
+
+@media (max-width: 480px) {
+  .windows7-dialog {
+    width: 90%;
+    max-width: 350px;
+    padding: 16px;
+  }
+  .windows7-header {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  /* Важно для мобильных: предотвращает авто-зум в iOS при фокусе на поле ввода */
+  .windows7-input {
+    font-size: 16px; 
+  }
+}
+
+/* --- Стили кнопок --- */
 .windows7-button {
   padding: 8px 16px;
   border: 2px outset #c0c0c0;
@@ -116,9 +144,10 @@ body {
   font-weight: bold;
   cursor: pointer;
   border-radius: 3px;
-  min-width: 80px;
+  min-width: 150px;
   text-align: center;
   transition: all 0.1s;
+  display: inline-block;
 }
 
 .windows7-button:hover {
@@ -131,11 +160,13 @@ body {
 }
 
 .windows7-button:disabled {
-  color: #888;
+  opacity: 0.6;
   cursor: not-allowed;
+  background: linear-gradient(to bottom, #f0f0f0, #e0e0e0) !important;
+  border: 2px outset #c0c0c0 !important;
+  color: #888;
 }
 
-/* Специальная кнопка для регистрации */
 .register-button {
   background: linear-gradient(to bottom, #4f7ac4, #3d6ab0);
   color: white;
@@ -151,7 +182,49 @@ body {
   background: linear-gradient(to bottom, #3d6ab0, #2d5aa0);
 }
 
-/* Статус сообщения */
+/* --- Классы для замены инлайн-стилей --- */
+.dialog-main {
+  width: 500px;
+  text-align: center;
+}
+
+.dialog-content {
+  padding: 40px 20px;
+}
+
+.dialog-title {
+  color: #4f7ac4;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.dialog-text {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.button-group {
+  margin-bottom: 30px;
+}
+
+.button-prize {
+  background: linear-gradient(to bottom, #ff9800, #f57c00);
+  color: white;
+}
+
+.button-margin-left {
+  margin-left: 10px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+/* --- Стили статусов и ошибок --- */
 .status-message {
   margin-top: 12px;
   padding: 8px;
@@ -172,14 +245,12 @@ body {
   border: 1px solid #f5c6cb;
 }
 
-/* Валидация полей */
 .field-error {
   color: #d32f2f;
   font-size: 11px;
   margin-top: 2px;
 }
 
-/* Анимация загрузки */
 .loading-spinner {
   display: inline-block;
   width: 12px;
@@ -195,7 +266,7 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* Стили для игры змейка */
+/* --- Стили для игры "Змейка" --- */
 .snake-game-container {
   max-width: 600px;
   margin: 0 auto;
@@ -223,6 +294,10 @@ body {
   font-size: 14px;
   color: #333;
   font-weight: bold;
+}
+
+.game-stats-status {
+  margin-left: 20px;
 }
 
 .game-controls {
@@ -278,27 +353,21 @@ body {
   border-radius: 2px;
 }
 
-.game-cell.empty {
-  background: #1a1a1a;
-}
-
+.game-cell.empty { background: #1a1a1a; }
 .game-cell.snake-head {
   background: #4caf50;
   border-radius: 50%;
   box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
 }
-
 .game-cell.snake-body {
   background: #66bb6a;
   border-radius: 3px;
 }
-
 .game-cell.apple {
   background: #f44336;
   border-radius: 50%;
   position: relative;
 }
-
 .game-cell.apple::after {
   content: '🍎';
   position: absolute;
@@ -330,39 +399,13 @@ body {
   border-radius: 2px;
   border: 1px solid #999;
 }
+.legend-color.snake-head { background: #4caf50; }
+.legend-color.snake-body { background: #66bb6a; }
+.legend-color.apple { background: #f44336; border-radius: 50%; }
 
-.legend-color.snake-head {
-  background: #4caf50;
-}
-
-.legend-color.snake-body {
-  background: #66bb6a;
-}
-
-.legend-color.apple {
-  background: #f44336;
-  border-radius: 50%;
-}
-
-/* Адаптивность для мобильных устройств */
 @media (max-width: 600px) {
-  .snake-game-container {
-    padding: 15px;
-  }
-
-  .game-board {
-    width: 300px;
-    height: 300px;
-  }
-
-  .game-controls {
-    flex-wrap: wrap;
-  }
-
-  .game-legend {
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
+  .snake-game-container { padding: 15px; }
+  .game-board { width: 300px; height: 300px; }
+  .game-controls { flex-wrap: wrap; }
+  .game-legend { flex-direction: column; align-items: center; gap: 10px; }
 }
-

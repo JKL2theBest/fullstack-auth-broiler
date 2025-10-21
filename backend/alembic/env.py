@@ -58,9 +58,7 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    # Используем синхронный движок для миграций вместо асинхронного
     url = config.get_main_option("sqlalchemy.url")
-    # Заменяем asyncpg на psycopg2 для синхронных миграций
     sync_url = url.replace("postgresql+asyncpg", "postgresql+psycopg2")
 
     connectable = create_engine(

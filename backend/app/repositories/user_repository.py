@@ -1,11 +1,15 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.db.models import User
 from app.schemas.user import UserCreateInternal
 
 
 class UserRepository:
-    """Слой для прямого взаимодействия с таблицей users в БД."""
+    """
+    Слой доступа к данным (Repository) для таблицы 'users'.
+    Инкапсулирует всю логику прямого взаимодействия с БД (SQL-запросы).
+    """
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -17,7 +21,9 @@ class UserRepository:
         return result.scalars().first()
 
     async def create(self, user_data: UserCreateInternal) -> User:
-        """Создает новую запись пользователя в БД."""
+        """
+        Создает новую запись пользователя в БД.
+        """
         new_user = User(login=user_data.login, password_hash=user_data.password_hash)
         self.session.add(new_user)
         await self.session.commit()

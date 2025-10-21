@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine # Используем существующую версию
+    image: postgres:16-alpine
     container_name: broiler_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -17,39 +17,26 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    restart: on-failure
+    restart: unless-stopped
 
   backend:
     build: ./backend
     container_name: broiler_backend
     env_file: .env
-    volumes:
-      - ./backend:/app # Оставляем volume для режима разработки
-    ports:
-      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    ports: ["${BACKEND_PORT}:${BACKEND_PORT}"]
     depends_on:
-      db:
-        condition: service_healthy
-    networks:
-      - broiler_network
-    # Команду убрали, она теперь в Dockerfile
-    restart: on-failure
-
+      db: { condition: service_healthy }
+    networks: [broiler_network]
+    restart: unless-stopped
+    
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile # Явно укажем Dockerfile
+    build: ./frontend
     container_name: broiler_frontend
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    ports: ["80:80"]
     depends_on:
-      - backend
-    networks:
-      - broiler_network
-    restart: on-failure
+      backend: { condition: service_started }
+    networks: [broiler_network]
+    restart: unless-stopped
 
 volumes:
   postgres_data:

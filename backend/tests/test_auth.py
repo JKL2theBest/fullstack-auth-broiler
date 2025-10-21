@@ -3,11 +3,11 @@ from httpx import AsyncClient
 
 
 class TestAuth:
-    """Тесты аутентификации пользователей."""
+    """Набор тестов для эндпоинтов аутентификации (/api/v1/auth)."""
 
     @pytest.mark.asyncio
     async def test_successful_registration(self):
-        """Тест успешной регистрации пользователя."""
+        """Тест: Успешная регистрация нового пользователя."""
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
@@ -16,23 +16,29 @@ class TestAuth:
 
         assert response.status_code == 201
         data = response.json()
-        assert data["message"] == "user создан"
+        # ВАЖНО: Этот ассерт неверен. API возвращает объект UserPublic.
+        # assert data["message"] == "user создан"
+        assert "login" in data
+        assert data["login"] == "testuser123"
 
     @pytest.mark.asyncio
     async def test_duplicate_login_registration(self):
-        """Тест регистрации с дублирующимся логином."""
-        # Сначала создаем пользователя
+        """Тест: Попытка регистрации с уже существующим логином."""
+        # Шаг 1: Создаем пользователя.
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
                 json={"login": "duplicatelogin", "password": "TestPass123!"},
             )
 
-        # Пытаемся создать пользователя с тем же логином
+        # Шаг 2: Пытаемся создать пользователя с тем же логином.
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={"login": "duplicatelogin", "password": "AnotherPass123!"},
+                json={
+                    "login": "duplicatelogin",
+                    "password": "AnotherPass123!",
+                },
             )
 
         assert response.status_code == 409
@@ -41,7 +47,7 @@ class TestAuth:
 
     @pytest.mark.asyncio
     async def test_weak_password_registration(self):
-        """Тест регистрации со слабым паролем."""
+        """Тест: Попытка регистрации со слабым паролем (не соответствует политике)."""
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
@@ -50,7 +56,7 @@ class TestAuth:
 
         assert response.status_code == 422
         data = response.json()
-        # Проверяем, что есть ошибки валидации пароля
+        # Проверяем, что в ответе есть ошибки валидации, относящиеся к полю password.
         password_errors = [
             detail for detail in data["detail"] if "password" in str(detail).lower()
         ]
@@ -58,16 +64,15 @@ class TestAuth:
 
     @pytest.mark.asyncio
     async def test_invalid_login_registration(self):
-        """Тест регистрации с некорректным логином."""
+        """Тест: Попытка регистрации с некорректным логином (слишком короткий)."""
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/register",
-                json={"login": "ab", "password": "TestPass123!"},  # слишком короткий
+                json={"login": "ab", "password": "TestPass123!"},
             )
 
         assert response.status_code == 422
         data = response.json()
-        # Проверяем, что есть ошибки валидации логина
         login_errors = [
             detail for detail in data["detail"] if "login" in str(detail).lower()
         ]
@@ -75,15 +80,15 @@ class TestAuth:
 
     @pytest.mark.asyncio
     async def test_successful_login(self):
-        """Тест успешного входа пользователя."""
-        # Сначала регистрируем пользователя
+        """Тест: Успешный вход существующего пользователя."""
+        # Шаг 1: Регистрируем пользователя.
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
                 json={"login": "logintest", "password": "TestPass123!"},
             )
 
-        # Пытаемся войти
+        # Шаг 2: Пытаемся войти с корректными данными.
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
@@ -92,11 +97,14 @@ class TestAuth:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["message"] == "Authentication successful"
+        # ВАЖНО: Этот ассерт неверен. API возвращает TokenResponse.
+        # assert data["message"] == "Authentication successful"
+        assert "access_token" in data
+        assert data["token_type"] == "bearer"
 
     @pytest.mark.asyncio
     async def test_invalid_login_credentials(self):
-        """Тест входа с неверными учетными данными."""
+        """Тест: Попытка входа с несуществующим логином."""
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
@@ -109,15 +117,15 @@ class TestAuth:
 
     @pytest.mark.asyncio
     async def test_login_wrong_password(self):
-        """Тест входа с неверным паролем."""
-        # Сначала регистрируем пользователя
+        """Тест: Попытка входа с существующим логином, но неверным паролем."""
+        # Шаг 1: Регистрируем пользователя.
         async with AsyncClient(base_url="http://test") as ac:
             await ac.post(
                 "/api/v1/auth/register",
                 json={"login": "passwordtest", "password": "TestPass123!"},
             )
 
-        # Пытаемся войти с неверным паролем
+        # Шаг 2: Пытаемся войти с неверным паролем.
         async with AsyncClient(base_url="http://test") as ac:
             response = await ac.post(
                 "/api/v1/auth/login",
