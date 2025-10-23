@@ -10,7 +10,7 @@ yarn-error.log*
 # Secrets
 .env
 .env.*
-!.env.example # А вот файл-пример наоборот, должен быть в Git
+!.env.example
 
 # IDE & Editors
 .idea/
