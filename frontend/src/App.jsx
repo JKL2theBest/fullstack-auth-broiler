@@ -159,6 +159,21 @@ function App() {
             <div className="dialog-content">
               <h1 className="dialog-title">Вы успешно вошли в систему!</h1>
               <p className="dialog-text">Теперь вам доступен эксклюзивный контент.</p>
+              
+              {/* Видео */}
+              <div className="video-container">
+                <video 
+                  className="prize-video"
+                  autoPlay 
+                  loop 
+                  muted 
+                  playsInline
+                >
+                  <source src="/Прикольчик.MP4" type="video/mp4" />
+                  Ваш браузер не поддерживает видео.
+                </video>
+              </div>
+              
               <div>
                 <button className="windows7-button button-prize" onClick={() => setCurrentPage('snake')}>
                   🎮 Получить приз!

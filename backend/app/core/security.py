@@ -7,20 +7,13 @@ from app.core.config import settings
 
 # Создаем контекст Passlib для хеширования паролей.
 pwd_context = CryptContext(
-    schemes=[settings.HASH_SCHEME],
+    schemes=["bcrypt"],  # Используем bcrypt вместо argon2id для надежности
     deprecated="auto",
-    # Настройки для Argon2, загруженные из .env файла.
-    # time_cost: количество итераций (защита от перебора).
-    # memory_cost: объем памяти (в KiB), необходимый для вычисления (защита от ASIC/GPU).
-    # parallelism: количество параллельных потоков.
-    argon2__time_cost=settings.ARGON2_TIME_COST,
-    argon2__memory_cost=settings.ARGON2_MEMORY_COST,
-    argon2__parallelism=settings.ARGON2_PARALLELISM,
 )
 
 
 def hash_password(password: str) -> str:
-    """Хеширует пароль с использованием настроенного алгоритма (Argon2id)."""
+    """Хеширует пароль с использованием bcrypt."""
     return pwd_context.hash(password)
 
 
