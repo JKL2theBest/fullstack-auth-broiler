@@ -13,7 +13,11 @@ ENV PYTHONUNBUFFERED 1
 
 # Этап 2: Установка системных зависимостей
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends build-essential && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        libffi-dev \
+        libssl-dev \
+        python3-dev && \
     rm -rf /var/lib/apt/lists/*
 
 # Этап 3: Установка Python-зависимостей
