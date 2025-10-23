@@ -154,7 +154,7 @@ function App() {
       return (
         <div className="app">
           <div className="windows-bg"></div>
-          <div className="windows7-dialog dialog-main">
+          <div className="windows7-dialog dialog-main dialog-wide">
             <div className="windows7-header"><div className="windows7-icon">🎉</div>Авторизация успешна!</div>
             <div className="dialog-content">
               <h1 className="dialog-title">Вы успешно вошли в систему!</h1>

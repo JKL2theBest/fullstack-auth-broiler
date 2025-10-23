@@ -227,12 +227,25 @@ body {
 }
 
 .prize-video {
-  max-width: 100%;
-  max-height: 300px;
+  width: 100%;
+  max-height: 450px;
   border: 2px solid #c0c0c0;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   background: #000;
+  object-fit: cover;
+}
+
+/* Дополнительный класс для расширения диалогового окна с видео */
+.dialog-wide {
+  width: 600px;
+}
+
+/* Адаптивность для широкого диалога */
+@media (max-width: 640px) {
+  .dialog-wide {
+    width: 90%;
+  }
 }
 
 .form-actions {
