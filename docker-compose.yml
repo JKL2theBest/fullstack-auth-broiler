@@ -9,7 +9,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     networks:
       - broiler_network
     healthcheck:
@@ -23,7 +23,7 @@ services:
     build: ./backend
     container_name: broiler_backend
     env_file: .env
-    ports: ["${BACKEND_PORT}:${BACKEND_PORT}"]
+    ports: ["127.0.0.1:${BACKEND_PORT}:8000"]
     volumes:
       - ./backend:/app
     depends_on:
@@ -34,7 +34,7 @@ services:
   frontend:
     build: ./frontend
     container_name: broiler_frontend
-    ports: ["80:80"]
+    ports: ["127.0.0.1:80:80"]
     depends_on:
       backend: { condition: service_started }
     networks: [broiler_network]

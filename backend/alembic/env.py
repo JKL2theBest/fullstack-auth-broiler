@@ -1,3 +1,4 @@
+from app.core.config import settings
 from app.db.models import Base
 from logging.config import fileConfig
 
@@ -39,9 +40,8 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=url,
+        url=settings.DATABASE_URL,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -58,8 +58,7 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
-    sync_url = url.replace("postgresql+asyncpg", "postgresql+psycopg2")
+    sync_url = settings.DATABASE_URL.replace("postgresql+asyncpg", "postgresql+psycopg2", 1)
 
     connectable = create_engine(
         sync_url,
